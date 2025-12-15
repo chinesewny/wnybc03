@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务员汉语 - ภาษาจีนเพื่องานบริการ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                        'bounce': 'bounce 1s infinite',
+                        'pulse-slow': 'pulse 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        fadeInUp: {
+                            '0%': { 
+                                opacity: '0',
+                                transform: 'translateY(10px)'
+                            },
+                            '100%': { 
+                                opacity: '1',
+                                transform: 'translateY(0)'
+                            },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Thai', 'Sarabun', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Chinese font */
+        .chinese-text {
+            font-family: 'Noto Sans SC', 'Microsoft YaHei', 'SimHei', sans-serif;
+        }
+        
+        /* Pinyin styling */
+        .pinyin {
+            font-family: 'Arial', sans-serif;
+            color: #dc2626;
+        }
+        
+        /* Voice controls */
+        .voice-btn {
+            transition: all 0.2s ease;
+        }
+        .voice-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Difficulty badges */
+        .difficulty-badge {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 1rem;
+        }
+        .difficulty-hsk1 { background-color: #dcfce7; color: #166534; }
+        .difficulty-hsk2 { background-color: #fef3c7; color: #92400e; }
+        
+        /* Enhanced card shadows */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chinese font for better readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Thai font -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-b from-orange-50 to-amber-50">
+    <div id="root"></div>
+
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Configuration ---
+            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz4hIl0t4tfT1ZbDKeDXpMkmYh4vg3ojsW_aIhSKjwj7G05n3DMHx0pfj2QXRUcHy7TzQ/exec'; // เปลี่ยนเป็น URL ของคุณ
+
+            // --- Enhanced Data from Book PDFs (19 คำศัพท์) ---
+            const vocabData = [
+                { id: 1, word: "大厅", pinyin: "dàtīng", meaning: "ห้องโถง", icon: "🏢", difficulty: "hsk1" },
+                { id: 2, word: "包间", pinyin: "bāojiān", meaning: "ห้องพิเศษ", icon: "🚪", difficulty: "hsk2" },
+                { id: 3, word: "靠", pinyin: "kào", meaning: "ติดกับ", icon: "📍", difficulty: "hsk2" },
+                { id: 4, word: "餐桌", pinyin: "cānzhuō", meaning: "โต๊ะรับประทานอาหาร", icon: "🍽️", difficulty: "hsk1" },
+                { id: 5, word: "风景", pinyin: "fēngjǐng", meaning: "ทิวทัศน์", icon: "🏞️", difficulty: "hsk2" },
+                { id: 6, word: "预约", pinyin: "yùyuē", meaning: "นัดไว้ล่วงหน้า", icon: "📅", difficulty: "hsk2" },
+                { id: 7, word: "恐怕", pinyin: "kǒngpà", meaning: "เกรงว่า", icon: "😟", difficulty: "hsk2" },
+                { id: 8, word: "座位", pinyin: "zuòwèi", meaning: "ที่นั่ง", icon: "💺", difficulty: "hsk1" },
+                { id: 9, word: "菜单", pinyin: "càidān", meaning: "เมนูอาหาร", icon: "📋", difficulty: "hsk1" },
+                { id: 10, word: "特色", pinyin: "tèsè", meaning: "เอกลักษณ์เฉพาะ", icon: "⭐", difficulty: "hsk2" },
+                { id: 11, word: "烫", pinyin: "tàng", meaning: "ร้อน", icon: "🔥", difficulty: "hsk1" },
+                { id: 12, word: "酸辣虾汤", pinyin: "suān là xiā tāng", meaning: "ต้มยำกุ้ง", icon: "🍲", difficulty: "hsk2" },
+                { id: 13, word: "菠萝炒饭", pinyin: "bōluó chǎofàn", meaning: "ข้าวผัดสับปะรด", icon: "🍍", difficulty: "hsk2" },
+                { id: 14, word: "芒果糯米", pinyin: "mángguǒ nuòmǐ", meaning: "ข้าวเหนียวมะม่วง", icon: "🥭", difficulty: "hsk2" },
+                { id: 15, word: "小心", pinyin: "xiǎoxīn", meaning: "ระวัง", icon: "⚠️", difficulty: "hsk1" },
+                { id: 16, word: "测量", pinyin: "cèliáng", meaning: "การวัด", icon: "📏", difficulty: "hsk2" },
+                { id: 17, word: "二维码", pinyin: "èr wéi mǎ", meaning: "QR Code", icon: "📱", difficulty: "hsk2" },
+                { id: 18, word: "支付宝", pinyin: "zhīfùbǎo", meaning: "Alipay", icon: "💳", difficulty: "hsk2" },
+                { id: 19, word: "微信", pinyin: "wēixìn", meaning: "WeChat", icon: "💬", difficulty: "hsk2" },
+            ];
+
+            // Sentences from Book PDFs
+            const sentencesData = [
+                { 
+                    chinese: "您有没有预约？", 
+                    pinyin: "Nín yǒu méiyǒu yùyuē?", 
+                    thai: "ท่านได้สำรองไว้ไหมคะ",
+                    note: "ถามลูกค้าว่าจองล่วงหน้าหรือไม่",
+                    difficulty: "hsk2"
+                },
+                { 
+                    chinese: "您想要什么位子？", 
+                    pinyin: "Nín xiǎng yào shénme wèizi?", 
+                    thai: "ท่านต้องการที่นั่งแบบไหนคะ",
+                    note: "ถามความต้องการเกี่ยวกับที่นั่ง",
+                    difficulty: "hsk2"
+                },
+                { 
+                    chinese: "非常抱歉。恐怕所有的位子都坐满了。", 
+                    pinyin: "Fēicháng bàoqiàn. Kǒngpà suǒyǒu de wèizi dōu zuò mǎn le.", 
+                    thai: "ขออภัยอย่างยิ่งค่ะ เกรงว่าที่นั่งทั้งหมดที่มีเต็มหมดแล้ว",
+                    note: "บอกลูกค้าว่าที่นั่งเต็ม",
+                    difficulty: "hsk2"
+                },
+                { 
+                    chinese: "请问有几位？", 
+                    pinyin: "Qǐngwèn yǒu jǐ wèi?", 
+                    thai: "ทั้งหมดกี่ท่านคะ",
+                    note: "ถามจำนวนคน",
+                    difficulty: "hsk1"
+                },
+                { 
+                    chinese: "您喜欢大厅的餐台还是包间？", 
+                    pinyin: "Nín xǐhuān dàtīng de cān tái háishì bāojiān?", 
+                    thai: "ท่านอยากที่จะนั่งเดิมที่ท่านในห้องใหญ่ หรือห้องพิเศษคะ",
+                    note: "ถามความต้องการเกี่ยวกับสถานที่นั่ง",
+                    difficulty: "hsk2"
+                },
+                { 
+                    chinese: "这道菜很烫。", 
+                    pinyin: "Zhè dào cài hěn tàng.", 
+                    thai: "อาหารจานนี้อันมาก",
+                    note: "เตือนลูกค้าว่าอาหารร้อน",
+                    difficulty: "hsk1"
+                },
+                { 
+                    chinese: "我想预订一餐桌进餐。", 
+                    pinyin: "Wǒ xiǎng yùdìng yì cānzhuō jìncān.", 
+                    thai: "ฉันอยากจองโต๊ะรับประทานอาหารค่ะ",
+                    note: "ลูกค้าต้องการจองโต๊ะ",
+                    difficulty: "hsk2"
+                },
+            ];
+
+            // Dialogues from Book PDFs (5 บทสนทนาจริง)
+            const dialoguesData = [
+                {
+                    title: "1. การจองที่นั่ง (预订座位)",
+                    conversations: [
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "下午好！这里是汉发餐厅。有什么能为您效劳吗？", 
+                            pinyin: "Xiàwǔ hǎo! Zhèlǐ shì Hànfā cāntīng. Yǒu shénme néng wèi nín xiàoláo ma?", 
+                            thai: "สวัสดีคะ ที่นี่ห้องอาหารฮั่นฟา มีอะไรให้ได้ใช้ท่านไหมคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "是的。我想预订一餐桌进餐。", 
+                            pinyin: "Shì de. Wǒ xiǎng yùdìng yì cānzhuō jìncān.", 
+                            thai: "ค่ะ ฉันอยากจองโต๊ะรับประทานอาหารค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "您几点光临呢？", 
+                            pinyin: "Nín jǐ diǎn guānglín ne?", 
+                            thai: "ท่านจะมาถึงกี่โมงคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "大概在晚上7点。", 
+                            pinyin: "Dàgài zài wǎnshàng 7 diǎn.", 
+                            thai: "ประมาณ 1 ทุ่มค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "好的！你们总共有几位？", 
+                            pinyin: "Hǎo de! Nǐmen zǒnggòng yǒu jǐ wèi?", 
+                            thai: "ได้ค่ะ! พวกคุณทั้งหมดกี่ท่านคะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "6个人。", 
+                            pinyin: "Liù gè rén.", 
+                            thai: "6 คนค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "小姐，您想要大厅的餐台还是包房呢？", 
+                            pinyin: "Xiáojiě, nín xiǎng yào dàtīng de cān tái háishì bāo fáng ne?", 
+                            thai: "คุณผู้หญิงคะ ท่านต้องการโต๊ะที่ทานในห้องใหญ่ หรือห้องพิเศษคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "我想要靠窗的餐桌。", 
+                            pinyin: "Wǒ xiǎng yào kào chuāng de cānzhuō.", 
+                            thai: "ฉันต้องการที่นั่งที่ติดกับหน้าต่าง",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "能告诉我您的名字和电话号码吗？", 
+                            pinyin: "Néng gàosù wǒ nín de míngzi hé diànhuà hàomǎ ma?", 
+                            thai: "พอจะบอกชื่อของท่านและหมายเลขโทรศัพท์ให้ดิฉันได้ไหมคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "当然可以，刘明，手机是 083-996-9738。", 
+                            pinyin: "Dāngrán kěyǐ, Liú Míng, shǒujī shì 083-996-9738.", 
+                            thai: "ได้ค่ะ คุณหลิวหมิง หมายเลขโทรศัพท์มือถือคือ 083-996-9738.",
+                            difficulty: "hsk2"
+                        },
+                    ]
+                },
+                {
+                    title: "2. การเชิญแขกเข้าที่นั่ง (请客人座)",
+                    conversations: [
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "女士，晚上好。欢迎光临我们餐厅。您有没有预约？", 
+                            pinyin: "Nǚshì, wǎnshàng hǎo. Huānyíng guānglín wǒmen cāntīng. Nín yǒu méiyǒu yùyuē?", 
+                            thai: "สวัสดีตอนค่ำค่ะคุณผู้หญิง ยินดีต้อนรับสู่ห้องอาหาร ท่านได้สำรองไว้ไหมคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "没有。", 
+                            pinyin: "Méiyǒu.", 
+                            thai: "ไม่ได้จองค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "没关系。请问你们一共有几位？", 
+                            pinyin: "Méiguānxi. Qǐngwèn nǐmen yígòng yǒu jǐ wèi?", 
+                            thai: "ไม่เป็นโรค่ะ ขอสอบถามทั้งหมดกี่ท่านคะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "三位。", 
+                            pinyin: "Sān wèi.", 
+                            thai: "3 ท่านค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "非常抱歉。恐怕所有的位子都坐满了。请稍等一下。", 
+                            pinyin: "Fēicháng bàoqiàn. Kǒngpà suǒyǒu de wèizi dōu zuò mǎn le. Qǐng shāo děng yíxià.", 
+                            thai: "ขออภัยอย่างยิ่งค่ะ เกรงว่าที่นั่งทั้งหมดที่มีเต็มหมดแล้ว กรุณารอสักครู่ค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "好的。", 
+                            pinyin: "Hǎo de.", 
+                            thai: "ได้ค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "现在有座位了吗？", 
+                            pinyin: "Xiànzài yǒu zuòwèi le ma?", 
+                            thai: "ตอนนี้มีที่นั่งแล้วหรือยังค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "现在有位子了。非常抱歉耽搁了您的时间。请您先测量体温。这边请。", 
+                            pinyin: "Xiànzài yǒu wèizi le. Fēicháng bàoqiàn dāngē le nín de shíjiān. Qǐng nín xiān cèliáng tǐwēn. Zhè biān qǐng.", 
+                            thai: "ตอนนี้มีที่นั่งแล้วค่ะ ขออภัยอย่างยิ่งที่ทำให้ท่านเสียเวลา ขอความกรุณาท่านวัดอุณหภูมิ เชิญทางนี้ค่ะ",
+                            difficulty: "hsk2"
+                        },
+                    ]
+                },
+                {
+                    title: "3. การสั่งอาหาร (顾客点餐)",
+                    conversations: [
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "晚上好！我能为您写单了吗？", 
+                            pinyin: "Wǎnshàng hǎo! Wǒ néng wèi nín xiě dān le ma?", 
+                            thai: "สวัสดีค่ะ ให้ฉันจดรายการอาหารให้ท่านเลยไหมค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "是的。请拿菜单给我们。", 
+                            pinyin: "Shì de. Qǐng ná càidān gěi wǒmen.", 
+                            thai: "ได้ค่ะ ขอเมนูอาหารให้พวกเราดูสักหน่อย",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "这是菜单。你们想先喝点什么吗？", 
+                            pinyin: "Zhè shì càidān. Nǐmen xiǎng xiān hē diǎn shénme ma?", 
+                            thai: "นี่คือเมนูอาหาร ท่านทั้งหลายต้องการดื่มอะไรสักหน่อยก่อนไหมค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "来两杯热茶吧。", 
+                            pinyin: "Lái liǎng bēi rè chá ba.", 
+                            thai: "เอาชาร้อนสองแก้วค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "我们的特色菜是泰国菜。", 
+                            pinyin: "Wǒmen de tèsè cài shì Tàiguó cài.", 
+                            thai: "เมนูพิเศษของทางร้านเราคืออาหารไทยค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "你能给我推荐一下吗？", 
+                            pinyin: "Nǐ néng gěi wǒ tuījiàn yíxià ma?", 
+                            thai: "คุณพอจะแนะนำให้ฉันสักหน่อยได้ไหม",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "没问题，酸辣虾汤怎么样？有酸辣的味道。", 
+                            pinyin: "Méi wèntí, suān là xiā tāng zěnme yàng? Yǒu suān là de wèidào.", 
+                            thai: "ไม่มีปัญหาค่ะ ต้มยำกุ้งเป็นไหมค่ะ มีรสชาติที่เปรี้ยวเผ็ด",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "好的，就要这个。我也想要炒饭，你有什么好推荐的吗？", 
+                            pinyin: "Hǎo de, jiù yào zhège. Wǒ yě xiǎng yào chǎofàn, nǐ yǒu shénme hǎo tuījiàn de ma?", 
+                            thai: "ดีค่ะ เอาอันนี้แล้วกัน ฉันก็อยากได้ข้าวผัด คุณมีอะไรแนะนำดีๆ ไหม",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "来一份菠萝炒饭怎么样？", 
+                            pinyin: "Lái yí fèn bōluó chǎofàn zěnme yàng?", 
+                            thai: "เอาข้าวผัดสับปะรดสักจานไหมคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "好的，也要这个吧。", 
+                            pinyin: "Hǎo de, yě yào zhège ba.", 
+                            thai: "ดีค่ะ เอาอันนี้ด้วยแล้วกัน",
+                            difficulty: "hsk1"
+                        },
+                    ]
+                },
+                {
+                    title: "4. การบริการเสิร์ฟอาหาร (上菜服务)",
+                    conversations: [
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "请问我现在可以上菜了吗？", 
+                            pinyin: "Qǐngwèn wǒ xiànzài kěyǐ shàng cài le ma?", 
+                            thai: "ขอถามหน่อยค่ะ ตอนนี้ฉันสามารถเสิร์ฟอาหารได้หรือยังคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "可以。", 
+                            pinyin: "Kěyǐ.", 
+                            thai: "ได้ค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "这是您的酸辣虾汤和菠萝炒饭。这道菜很烫，请小心。", 
+                            pinyin: "Zhè shì nín de suān là xiā tāng hé bōluó chǎofàn. Zhè dào cài hěn tàng, qǐng xiǎoxīn.", 
+                            thai: "นี่คือต้มยำกุ้งและข้าวผัดสับปะรดของท่านค่ะ อาหารจานนี้ร้อนมาก กรุณาระวังด้วย",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "好的。谢谢。", 
+                            pinyin: "Hǎo de. Xièxie.", 
+                            thai: "ได้ค่ะ ขอบคุณค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "祝您用餐愉快。", 
+                            pinyin: "Zhù nín yòngcān yúkuài.", 
+                            thai: "ขอให้ท่านเพลิดเพลินในการรับประทานอาหารค่ะ",
+                            difficulty: "hsk2"
+                        },
+                    ]
+                },
+                {
+                    title: "5. การชำระเงิน (结账服务)",
+                    conversations: [
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "您还要吃点别的东西吗？", 
+                            pinyin: "Nín hái yào chī diǎn bié de dōngxi ma?", 
+                            thai: "ท่านยังต้องการสั่งอาหารอย่างอื่นไหมคะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "不用。请结账。", 
+                            pinyin: "Búyòng. Qǐng jiézhàng.", 
+                            thai: "ไม่แล้วค่ะ เชิญคิดเงิน",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "好的。这是您的账单，总共1,500泰铢。您想如何付款？我们接受支付宝、信用卡、微信和现金。", 
+                            pinyin: "Hǎo de. Zhè shì nín de zhàngdān, zǒnggòng 1,500 tàizhū. Nín xiǎng rúhé fúkuǎn? Wǒmen jiēshòu zhīfùbǎo, xìnyòngkǎ, wēixìn hé xiànjīn.", 
+                            thai: "ได้ค่ะ นี่คือบิลของท่าน ทั้งหมด 1,500 บาท ท่านต้องการชำระเงินอย่างไร ทางเรารับอาลีเพย์ บัตรเครดิต วีแชต และเงินสดค่ะ",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "那就用支付宝吧。", 
+                            pinyin: "Nà jiù yòng zhīfùbǎo ba.", 
+                            thai: "ถ้างั้นใช้อาลีเพย์แล้วกัน",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "好的。请扫这里的二维码支付，我扫您。总共1,500泰铢。", 
+                            pinyin: "Hǎo de. Qǐng sǎo zhèlǐ de èr wéi mǎ zhīfù, wǒ sǎo nín. Zǒnggòng 1,500 tàizhū.", 
+                            thai: "ได้ค่ะ ท่านเปิดระบบอาลีเพย์ก่อน ฉันจะสแกนของท่าน ทั้งหมดราคา 1,500 บาท",
+                            difficulty: "hsk2"
+                        },
+                        { 
+                            speaker: "ลูกค้า", 
+                            gender: "female", 
+                            chinese: "好的。谢谢。", 
+                            pinyin: "Hǎo de. Xièxie.", 
+                            thai: "ได้ค่ะ ขอบคุณค่ะ",
+                            difficulty: "hsk1"
+                        },
+                        { 
+                            speaker: "พนักงาน", 
+                            gender: "female", 
+                            chinese: "谢谢。", 
+                            pinyin: "Xièxie.", 
+                            thai: "ขอบคุณค่ะ",
+                            difficulty: "hsk1"
+                        },
+                    ]
+                }
+            ];
+
+            // Quiz based on Book PDFs
+            const quizData = [
+                {
+                    question: "1. '大厅' หมายถึงอะไร?",
+                    options: ["ห้องน้ำ", "ห้องโถง", "ห้องครัว", "ห้องนอน"],
+                    correct: 1,
+                    difficulty: "hsk1"
+                },
+                {
+                    question: "2. '包间' ออกเสียงว่าอย่างไร?",
+                    options: ["bāojiān", "bāofáng", "bāozhuāng", "bāokuò"],
+                    correct: 0,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "3. '预约' แปลว่าอะไร?",
+                    options: ["ยกเลิก", "นัดล่วงหน้า", "เปลี่ยน", "ยืนยัน"],
+                    correct: 1,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "4. '酸辣虾汤' คืออาหารอะไร?",
+                    options: ["ต้มยำกุ้ง", "ผัดไทย", "ข้าวผัด", "น้ำตก"],
+                    correct: 0,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "5. '您有没有预约？' ใช้ในสถานการณ์ใด?",
+                    options: ["เมื่อสั่งอาหาร", "เมื่อจองโต๊ะ", "เมื่อชำระเงิน", "เมื่อเสิร์ฟอาหาร"],
+                    correct: 1,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "6. '这道菜很烫' ใช้เมื่อไหร่?",
+                    options: ["เมื่ออาหารเผ็ด", "เมื่ออาหารร้อน", "เมื่ออาหารหวาน", "เมื่ออาหารเปรี้ยว"],
+                    correct: 1,
+                    difficulty: "hsk1"
+                },
+                {
+                    question: "7. '支付宝' คืออะไร?",
+                    options: ["บัตรเครดิต", "เงินสด", "Alipay", "WeChat"],
+                    correct: 2,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "8. '请问有几位？' ควรตอบว่าอย่างไรถ้ามี 3 คน?",
+                    options: ["两个", "三个", "四个", "五个"],
+                    correct: 1,
+                    difficulty: "hsk1"
+                },
+                {
+                    question: "9. '我想要靠窗的餐桌' แปลว่าอะไร?",
+                    options: ["ฉันต้องการที่นั่งริมหน้าต่าง", "ฉันต้องการที่นั่งในห้องส่วนตัว", "ฉันต้องการโต๊ะใหญ่", "ฉันต้องการโต๊ะเล็ก"],
+                    correct: 0,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "10. '祝您用餐愉快' ควรพูดเมื่อไหร่?",
+                    options: ["เมื่อลูกค้ามาถึง", "เมื่อลูกค้าสั่งอาหาร", "เมื่อเสิร์ฟอาหาร", "เมื่อลูกค้าจ่ายเงิน"],
+                    correct: 2,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "11. '菠萝炒饭' ออกเสียงว่าอย่างไร?",
+                    options: ["bōluó chǎofàn", "bōluó fàn", "fàn chǎo bōluó", "chǎofàn bōluó"],
+                    correct: 0,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "12. '二维码' คืออะไร?",
+                    options: ["บาร์โค้ด", "QR Code", "รหัสผ่าน", "ลายเซ็น"],
+                    correct: 1,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "13. '恐怕所有的位子都坐满了' หมายความว่าอย่างไร?",
+                    options: ["มีโต๊ะว่างมาก", "ที่นั่งว่างอยู่", "ที่นั่งเต็มหมดแล้ว", "รอได้ไม่นาน"],
+                    correct: 2,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "14. '请扫这里的二维码支付' ใช้เมื่อไหร่?",
+                    options: ["เมื่อลูกค้าสั่งอาหาร", "เมื่อลูกค้าชำระเงินดิจิทัล", "เมื่อลูกค้าเข้าห้องน้ำ", "เมื่อลูกค้าออกจากร้าน"],
+                    correct: 1,
+                    difficulty: "hsk2"
+                },
+                {
+                    question: "15. '小心' แปลว่าอะไร?",
+                    options: ["เร็วๆ", "ช้าๆ", "ระวัง", "อร่อย"],
+                    correct: 2,
+                    difficulty: "hsk1"
+                }
+            ];
+
+            // --- State Management ---
+            let currentSection = 'vocab';
+            let quizState = {
+                currentQuestion: 0,
+                score: 0,
+                showScore: false,
+                showForm: false,
+                selectedOption: null,
+                studentInfo: {
+                    firstName: '',
+                    lastName: '',
+                    grade: '',
+                    number: '',
+                    email: ''
+                }
+            };
+
+            let dialogueSectionState = {
+                activeTab: 0,
+                isSpeaking: false
+            };
+
+            // --- Simplified TTS Function (Female Only) ---
+            function speak(text) {
+                if (!('speechSynthesis' in window)) {
+                    alert("Browser does not support TTS.");
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                
+                // Clean up text for better pronunciation
+                let cleanText = text
+                    .replace(/。/g, '. ')
+                    .replace(/？/g, '? ')
+                    .replace(/！/g, '! ')
+                    .replace(/，/g, ', ')
+                    .replace(/、/g, ', ')
+                    .replace(/；/g, '; ');
+                
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'zh-CN';
+                
+                // Set normal rate for clear pronunciation
+                utterance.rate = 0.9; // Normal speed
+                utterance.pitch = 1.0; // Normal pitch
+                utterance.volume = 1.0;
+
+                // Wait for voices to load
+                const voices = window.speechSynthesis.getVoices();
+                
+                if (voices.length === 0) {
+                    // If voices not loaded yet, wait and try again
+                    setTimeout(() => {
+                        window.speechSynthesis.getVoices();
+                        setTimeout(() => speak(text), 200);
+                    }, 200);
+                    return;
+                }
+
+                // Try to find female Chinese voice
+                let selectedVoice = null;
+                
+                // First, try to find Chinese voices
+                const chineseVoices = voices.filter(v => {
+                    const lang = v.lang.toLowerCase();
+                    return lang.includes('zh-cn') || lang.includes('zh-tw') || 
+                           lang.includes('zh-hk') || lang.includes('chinese');
+                });
+
+                if (chineseVoices.length > 0) {
+                    // Try to find a clear female Chinese voice
+                    selectedVoice = chineseVoices.find(v => 
+                        v.name.toLowerCase().includes('female') || 
+                        v.name.toLowerCase().includes('xiaoxiao') ||
+                        v.name.toLowerCase().includes('lili') ||
+                        v.name.toLowerCase().includes('meijia') ||
+                        (v.name.includes('Google') && !v.name.toLowerCase().includes('male'))
+                    ) || chineseVoices[0];
+                } else {
+                    // Fallback to any available voice
+                    selectedVoice = voices[0];
+                }
+
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+
+                // Add event listeners for better control
+                utterance.onstart = function() {
+                    console.log('Speaking:', text.substring(0, 20) + '...');
+                };
+
+                utterance.onend = function() {
+                    console.log('Finished speaking');
+                };
+
+                utterance.onerror = function(event) {
+                    console.error('Speech synthesis error:', event);
+                    // Fallback: try again with default settings
+                    if (event.error === 'interrupted') {
+                        setTimeout(() => {
+                            const fallbackUtterance = new SpeechSynthesisUtterance(text);
+                            fallbackUtterance.lang = 'zh-CN';
+                            fallbackUtterance.rate = 0.9;
+                            window.speechSynthesis.speak(fallbackUtterance);
+                        }, 500);
+                    }
+                };
+
+                // Speak with a delay for stability
+                setTimeout(() => {
+                    try {
+                        window.speechSynthesis.speak(utterance);
+                    } catch (error) {
+                        console.error('Speech synthesis failed:', error);
+                        // Ultimate fallback
+                        const simpleUtterance = new SpeechSynthesisUtterance(text);
+                        simpleUtterance.lang = 'zh-CN';
+                        simpleUtterance.rate = 0.9;
+                        window.speechSynthesis.speak(simpleUtterance);
+                    }
+                }, 50);
+            }
+
+            // --- Google Sheet API Functions ---
+            async function saveScoreToGoogleSheet(studentData) {
+                try {
+                    // For local testing, we'll just use localStorage
+                    const existingScores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+                    existingScores.push({
+                        ...studentData,
+                        timestamp: new Date().toISOString(),
+                        savedLocally: true
+                    });
+                    localStorage.setItem('quizScores', JSON.stringify(existingScores));
+                    
+                    // If Google Script URL is set, try to save there too
+                    if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('YOUR_SCRIPT_ID')) {
+                        await fetch(GOOGLE_SCRIPT_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(studentData)
+                        });
+                    }
+                    
+                    return true;
+                } catch (error) {
+                    console.error('Error saving score:', error);
+                    const existingScores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+                    existingScores.push({
+                        ...studentData,
+                        timestamp: new Date().toISOString(),
+                        savedLocally: true
+                    });
+                    localStorage.setItem('quizScores', JSON.stringify(existingScores));
+                    return false;
+                }
+            }
+
+            // --- Helper Functions ---
+            function setSection(section) {
+                currentSection = section;
+                window.speechSynthesis.cancel(); // Stop any ongoing speech
+                renderApp();
+            }
+
+            function formatDate(dateString) {
+                try {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('th-TH', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                } catch {
+                    return dateString;
+                }
+            }
+
+            function getDifficultyText(difficulty) {
+                return difficulty === 'hsk1' ? 'HSK 1' : 'HSK 2';
+            }
+
+            function getDifficultyColor(difficulty) {
+                return difficulty === 'hsk1' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+            }
+
+            // --- Component Functions ---
+            function renderHeader() {
+                return `
+                    <header class="bg-gradient-to-r from-red-600 to-orange-600 text-white p-4 md:p-6 shadow-lg rounded-b-3xl mb-8 sticky top-0 z-50">
+                        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+                            <div class="mb-4 md:mb-0 text-center md:text-left">
+                                <h1 class="text-2xl md:text-3xl font-bold mb-2 flex items-center justify-center md:justify-start gap-3">
+                                    <span class="text-3xl">🍜</span>
+                                    <span class="chinese-text">第三课:餐饮服务</span>
+                                </h1>
+                                <h2 class="text-sm md:text-lg opacity-90">บทที่ 3 บริการอาหารและเครื่องดื่ม</h2>
+                            </div>
+                            <nav class="flex flex-wrap gap-2 justify-center">
+                                ${[
+                                    { id: 'vocab', label: 'คำศัพท์', icon: '📚' },
+                                    { id: 'sentences', label: 'ประโยค', icon: '🗣️' },
+                                    { id: 'dialogues', label: 'บทสนทนา', icon: '💬' },
+                                    { id: 'quiz', label: 'แบบฝึกหัด', icon: '✏️' },
+                                ].map(item => `
+                                    <button
+                                        onclick="window.app.setSection('${item.id}')"
+                                        class="flex items-center gap-2 px-3 md:px-4 py-2 rounded-full transition-all text-sm font-medium ${currentSection === item.id ? 'bg-white text-red-600 shadow-lg transform scale-105' : 'bg-red-800 hover:bg-red-700 text-white shadow-md'} card-hover"
+                                    >
+                                        <span class="text-lg">${item.icon}</span>
+                                        <span class="hidden sm:inline">${item.label}</span>
+                                    </button>
+                                `).join('')}
+                            </nav>
+                        </div>
+                    </header>
+                `;
+            }
+
+            function renderVocabSection() {
+                return `
+                    <div class="animate-fade-in">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center justify-center p-4 bg-gradient-to-r from-red-100 to-orange-100 rounded-full mb-4">
+                                <span class="text-4xl text-red-600">📚</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">คำศัพท์พื้นฐาน (Basic Vocabulary)</h2>
+                            <p class="text-gray-600 max-w-2xl mx-auto">คำศัพท์สำคัญทั้งหมด 19 คำจากหนังสือเรียน เหมาะสำหรับผู้เรียนระดับ HSK 1-2</p>
+                            <div class="flex justify-center gap-4 mt-4">
+                                <span class="difficulty-badge difficulty-hsk1">HSK 1 (8 คำ)</span>
+                                <span class="difficulty-badge difficulty-hsk2">HSK 2 (11 คำ)</span>
+                            </div>
+                            <div class="mt-4">
+                                <button onclick="window.app.speakAllVocab()" class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors flex items-center gap-2">
+                                    <span>🔊</span>
+                                    ฟังคำศัพท์ทั้งหมด
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            ${vocabData.map(item => `
+                                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover border border-gray-100">
+                                    <div class="p-6 flex flex-col items-center text-center">
+                                        <div class="mb-4 p-4 ${getDifficultyColor(item.difficulty)} rounded-full">
+                                            <span class="text-3xl">${item.icon}</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <span class="${getDifficultyColor(item.difficulty)} difficulty-badge font-medium">
+                                                ${getDifficultyText(item.difficulty)}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-1 chinese-text">${item.word}</h3>
+                                        <p class="pinyin font-medium text-red-600 mb-3">${item.pinyin}</p>
+                                        <p class="text-gray-700 font-medium mb-4">${item.meaning}</p>
+                                        <div class="flex gap-2 mt-auto">
+                                            <button 
+                                                onclick="window.app.speak('${item.word}')"
+                                                class="w-full px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center gap-2 voice-btn"
+                                                title="ฟังเสียง"
+                                            >
+                                                <span>🔊</span>
+                                                <span class="text-sm">ฟังเสียง</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderSentencesSection() {
+                return `
+                    <div class="animate-fade-in max-w-4xl mx-auto">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center justify-center p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-full mb-4">
+                                <span class="text-4xl text-yellow-600">🗣️</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">ประโยคสำคัญจากหนังสือเรียน</h2>
+                            <p class="text-gray-600 max-w-2xl mx-auto">ประโยคสำคัญสำหรับใช้ในงานบริการร้านอาหารจากบทที่ 4</p>
+                            <div class="mt-4">
+                                <button onclick="window.app.speakAllSentences()" class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors flex items-center gap-2">
+                                    <span>🔊</span>
+                                    ฟังประโยคทั้งหมด
+                                </button>
+                            </div>
+                        </div>
+                        <div class="space-y-6">
+                            ${sentencesData.map((item, index) => `
+                                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                                    <div class="p-6">
+                                        <div class="flex justify-between items-start mb-4">
+                                            <div class="flex items-center gap-3">
+                                                <span class="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-red-100 to-orange-100 text-red-600 rounded-full font-bold">
+                                                    ${index + 1}
+                                                </span>
+                                                <span class="${getDifficultyColor(item.difficulty)} difficulty-badge font-medium">
+                                                    ${getDifficultyText(item.difficulty)}
+                                                </span>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button 
+                                                    onclick="window.app.speak('${item.chinese}')"
+                                                    class="p-2 text-red-500 hover:bg-red-50 rounded-full voice-btn"
+                                                    title="ฟังเสียง"
+                                                >
+                                                    <span class="text-lg">🔊</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <div class="bg-gray-50 p-4 rounded-lg">
+                                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-2 chinese-text">${item.chinese}</h3>
+                                                <p class="pinyin font-medium text-red-600">${item.pinyin}</p>
+                                            </div>
+                                            <div class="bg-amber-50 p-4 rounded-lg">
+                                                <p class="text-gray-700 font-medium">🇹🇭 ${item.thai}</p>
+                                            </div>
+                                            <div class="bg-blue-50 p-3 rounded-lg">
+                                                <p class="text-sm text-blue-700 flex items-center gap-2">
+                                                    <span>💡</span>
+                                                    <span>${item.note}</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderDialoguesSection() {
+                const dialogue = dialoguesData[dialogueSectionState.activeTab];
+                
+                return `
+                    <div class="animate-fade-in">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center justify-center p-4 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-full mb-4">
+                                <span class="text-4xl text-blue-600">💬</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">บทสนทนาจริงจากหนังสือเรียน</h2>
+                            <p class="text-gray-600 max-w-2xl mx-auto">ฝึกฟังบทสนทนาจริง 5 บทสนทนาจากหนังสือเรียน พร้อมฟังเสียงชัดเจน</p>
+                        </div>
+                        
+                        <div class="max-w-4xl mx-auto">
+                            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                                <div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white p-4">
+                                    <div class="flex overflow-x-auto gap-4 scrollbar-hide pb-2">
+                                        ${dialoguesData.map((d, idx) => `
+                                            <button
+                                                onclick="window.app.setDialogueTab(${idx})"
+                                                class="px-4 py-2 rounded-full whitespace-nowrap transition-all ${dialogueSectionState.activeTab === idx ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white shadow-lg font-bold' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'} card-hover"
+                                            >
+                                                ${d.title}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                
+                                <div class="p-4 md:p-8 bg-gradient-to-b from-gray-50 to-white">
+                                    <div class="mb-6 p-4 bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl border border-amber-200">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl text-amber-600">📖</span>
+                                            <div>
+                                                <p class="font-bold text-amber-800">บทที่ 4: บริการอาหารและเครื่องดื่ม</p>
+                                                <p class="text-sm text-amber-600">餐饮服务 - Cānyǐn fúwù</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="space-y-6">
+                                        ${dialogue.conversations.map((line, idx) => `
+                                            <div class="flex ${line.speaker === 'ลูกค้า' ? 'justify-end' : 'justify-start'}">
+                                                <div class="flex max-w-[90%] ${line.speaker === 'ลูกค้า' ? 'flex-row-reverse' : 'flex-row'} items-start gap-4">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="w-14 h-14 rounded-full flex flex-col items-center justify-center shadow-lg ${line.speaker === 'ลูกค้า' ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white' : 'bg-gradient-to-br from-red-500 to-pink-500 text-white'}">
+                                                            ${line.speaker === 'ลูกค้า' ? 
+                                                                `<span class="text-2xl">${line.gender === 'female' ? '👩' : '👩'}</span>` : 
+                                                                `<span class="text-2xl">👩</span>`
+                                                            }
+                                                            <span class="text-[10px] font-bold mt-1">${line.speaker === 'ลูกค้า' ? 'ลูกค้า' : 'พนักงาน'}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="${line.speaker === 'ลูกค้า' ? 'text-right' : 'text-left'}">
+                                                        <div class="mb-2">
+                                                            <span class="${getDifficultyColor(line.difficulty)} difficulty-badge font-medium">
+                                                                ${getDifficultyText(line.difficulty)}
+                                                            </span>
+                                                        </div>
+                                                        <div class="${line.speaker === 'ลูกค้า' ? 'bg-gradient-to-r from-blue-50 to-blue-100' : 'bg-gradient-to-r from-red-50 to-pink-50'} p-4 rounded-2xl ${line.speaker === 'ลูกค้า' ? 'rounded-br-none' : 'rounded-bl-none'} shadow-sm">
+                                                            <div class="flex ${line.speaker === 'ลูกค้า' ? 'justify-end' : 'justify-start'} gap-2 mb-2">
+                                                                <button 
+                                                                    onclick="window.app.speak('${line.chinese}')"
+                                                                    class="w-10 h-10 rounded-full flex items-center justify-center ${line.speaker === 'ลูกค้า' ? 'bg-blue-200 text-blue-700 hover:bg-blue-300' : 'bg-red-200 text-red-700 hover:bg-red-300'} transition-colors voice-btn"
+                                                                    title="ฟังเสียง"
+                                                                >
+                                                                    <span class="text-lg">🔊</span>
+                                                                </button>
+                                                            </div>
+                                                            <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-2 chinese-text">${line.chinese}</h3>
+                                                            <p class="pinyin font-medium mb-3">${line.pinyin}</p>
+                                                            <p class="text-gray-700 font-medium">🇹🇭 ${line.thai}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    
+                                    <div class="mt-10 pt-6 border-t border-gray-200">
+                                        <div class="text-center">
+                                            <h3 class="text-lg font-bold text-gray-800 mb-4">ฝึกพูดตาม</h3>
+                                            <div class="flex flex-wrap justify-center gap-4">
+                                                <button
+                                                    onclick="window.app.playFullDialogue()"
+                                                    class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-full hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg font-bold flex items-center gap-3 card-hover"
+                                                >
+                                                    ${dialogueSectionState.isSpeaking ? `
+                                                        <span class="animate-pulse">🔊</span>
+                                                        หยุดการพูด
+                                                    ` : `
+                                                        <span>▶️</span>
+                                                        ฟังบทสนทนาทั้งหมด
+                                                    `}
+                                                </button>
+                                                <button
+                                                    onclick="window.app.repeatDialogue()"
+                                                    class="px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-full hover:from-purple-600 hover:to-indigo-700 transition-all shadow-lg font-bold flex items-center gap-3 card-hover"
+                                                >
+                                                    <span>🔄</span>
+                                                    ฟังซ้ำอีกครั้ง
+                                                </button>
+                                            </div>
+                                            <p class="text-sm text-gray-500 mt-4">*แนะนำ: ฟังซ้ำหลายๆ ครั้งและพยายามพูดตาม</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderQuizSection() {
+                if (quizState.showForm) {
+                    return renderQuizForm();
+                }
+                
+                if (quizState.showScore) {
+                    return renderQuizScore();
+                }
+                
+                const question = quizData[quizState.currentQuestion];
+                
+                return `
+                    <div class="animate-fade-in">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center justify-center p-4 bg-gradient-to-r from-emerald-100 to-green-100 rounded-full mb-4">
+                                <span class="text-4xl text-emerald-600">✏️</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">แบบทดสอบจากหนังสือเรียน</h2>
+                            <p class="text-gray-600 max-w-2xl mx-auto">ทดสอบความรู้ภาษาจีนพื้นฐาน 15 ข้อ จากบทที่ 4: บริการอาหาร</p>
+                            <div class="mt-4">
+                                <span class="${getDifficultyColor(question.difficulty)} difficulty-badge font-medium text-base px-3 py-1">
+                                    ${getDifficultyText(question.difficulty)}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="max-w-2xl mx-auto">
+                            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                                <div class="bg-gradient-to-r from-emerald-600 to-green-600 text-white p-4 md:p-6">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center gap-3">
+                                            <span class="flex items-center justify-center w-12 h-12 bg-white/20 rounded-full font-bold">
+                                                ${quizState.currentQuestion + 1}
+                                            </span>
+                                            <div>
+                                                <p class="text-sm opacity-90">ข้อที่</p>
+                                                <p class="text-xl font-bold">${quizState.currentQuestion + 1} / ${quizData.length}</p>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-sm opacity-90">คะแนนปัจจุบัน</p>
+                                            <p class="text-2xl font-bold">${quizState.score}</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div class="w-full bg-white/20 rounded-full h-2">
+                                            <div class="bg-white h-2 rounded-full transition-all duration-500" 
+                                                 style="width: ${((quizState.currentQuestion + 1) / quizData.length) * 100}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-6 md:p-8">
+                                    <div class="mb-8">
+                                        <h3 class="text-xl md:text-2xl font-bold text-gray-800 leading-relaxed">
+                                            ${question.question}
+                                        </h3>
+                                    </div>
+
+                                    <div class="space-y-3">
+                                        ${question.options.map((option, index) => {
+                                            let btnClass = "w-full p-4 rounded-xl text-left font-medium transition-all border-2 relative overflow-hidden text-base ";
+                                            
+                                            if (quizState.selectedOption === null) {
+                                                btnClass += "bg-gray-50 border-gray-200 hover:border-emerald-500 hover:bg-emerald-50 text-gray-700 shadow-sm hover:shadow-md card-hover";
+                                            } else if (index === question.correct) {
+                                                btnClass += "bg-gradient-to-r from-emerald-100 to-green-100 border-emerald-500 text-emerald-800 pl-6";
+                                            } else if (index === quizState.selectedOption) {
+                                                btnClass += "bg-gradient-to-r from-red-100 to-pink-100 border-red-500 text-red-800";
+                                            } else {
+                                                btnClass += "bg-gray-50 border-transparent opacity-60";
+                                            }
+
+                                            return `
+                                                <button
+                                                    onclick="window.app.handleAnswer(${index})"
+                                                    ${quizState.selectedOption !== null ? 'disabled' : ''}
+                                                    class="${btnClass}"
+                                                >
+                                                    <div class="flex justify-between items-center">
+                                                        <div class="flex items-center gap-3">
+                                                            <span class="flex items-center justify-center w-8 h-8 ${quizState.selectedOption === null ? 'bg-gray-200 text-gray-700' : index === question.correct ? 'bg-emerald-500 text-white' : index === quizState.selectedOption ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-500'} rounded-full font-bold text-sm">
+                                                                ${String.fromCharCode(65 + index)}
+                                                            </span>
+                                                            <span class="text-lg">${option}</span>
+                                                        </div>
+                                                        ${quizState.selectedOption !== null && index === question.correct ? 
+                                                            '<span class="text-2xl text-emerald-600 animate-pulse">✓</span>' : 
+                                                            ''}
+                                                    </div>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    
+                                    ${quizState.selectedOption !== null ? `
+                                        <div class="mt-8 p-4 rounded-lg ${quizState.selectedOption === question.correct ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}">
+                                            <div class="flex items-center gap-3">
+                                                <span class="text-2xl">${quizState.selectedOption === question.correct ? '🎉' : '💡'}</span>
+                                                <div>
+                                                    <p class="font-bold ${quizState.selectedOption === question.correct ? 'text-emerald-700' : 'text-red-700'}">
+                                                        ${quizState.selectedOption === question.correct ? 'ถูกต้อง!' : 'คำตอบที่ถูกต้องคือ:'}
+                                                    </p>
+                                                    <p class="text-gray-700 mt-1">
+                                                        ${quizState.selectedOption === question.correct ? 
+                                                            'เก่งมาก! คำตอบของคุณถูกต้อง' : 
+                                                            `"${question.options[question.correct]}"`
+                                                        }
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderQuizForm() {
+                return `
+                    <div class="max-w-2xl mx-auto">
+                        <div class="bg-white rounded-3xl shadow-xl border-t-8 border-emerald-500 overflow-hidden">
+                            <div class="bg-gradient-to-r from-emerald-600 to-green-600 text-white p-6 md:p-8 text-center">
+                                <div class="inline-flex p-4 bg-white/20 rounded-full mb-4">
+                                    <span class="text-4xl">🏆</span>
+                                </div>
+                                <h2 class="text-2xl md:text-3xl font-bold mb-2">บันทึกคะแนนของคุณ</h2>
+                                <p class="opacity-90">กรุณากรอกข้อมูลเพื่อบันทึกผลการทดสอบ</p>
+                            </div>
+                            
+                            <div class="p-6 md:p-8">
+                                <div class="mb-8 bg-gradient-to-r from-yellow-50 to-amber-50 p-6 rounded-xl border border-yellow-200">
+                                    <div class="text-center">
+                                        <p class="text-lg font-bold text-yellow-800 mb-2">สรุปผลการทดสอบ</p>
+                                        <div class="flex justify-center items-baseline gap-2 mb-4">
+                                            <span class="text-5xl md:text-6xl font-bold text-red-600">${quizState.score}</span>
+                                            <span class="text-2xl text-gray-600">/ ${quizData.length}</span>
+                                        </div>
+                                        <div class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-full">
+                                            <span>${Math.round((quizState.score/quizData.length)*100)}%</span>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                                <div class="bg-gradient-to-r from-emerald-500 to-green-500 h-3 rounded-full transition-all duration-1000" 
+                                                     style="width: ${Math.round((quizState.score/quizData.length)*100)}%"></div>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-4">
+                                            ${quizState.score === quizData.length ? 'ยอดเยี่ยม! 🏆 คุณตอบถูกทุกข้อ!' : 
+                                              quizState.score >= 12 ? 'ดีมาก! 👏 คุณเก่งภาษาจีนมาก' : 
+                                              quizState.score >= 8 ? 'เก่งมาก! 💪 ฝึกฝนต่อไปนะ' : 
+                                              'พยายามอีกนิด! 👍 คุณทำได้ดีแล้ว'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div id="saveStatus"></div>
+
+                                <div class="space-y-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                ชื่อ <span class="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id="firstName"
+                                                value="${quizState.studentInfo.firstName}"
+                                                class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                                placeholder="ชื่อ"
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                นามสกุล <span class="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id="lastName"
+                                                value="${quizState.studentInfo.lastName}"
+                                                class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                                placeholder="นามสกุล"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                ชั้นเรียน <span class="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                id="grade"
+                                                class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                                required
+                                            >
+                                                <option value="">เลือกชั้นเรียน</option>
+                                                <option value="ม.1" ${quizState.studentInfo.grade === 'ม.1' ? 'selected' : ''}>มัธยมศึกษาปีที่ 1</option>
+                                                <option value="ม.2" ${quizState.studentInfo.grade === 'ม.2' ? 'selected' : ''}>มัธยมศึกษาปีที่ 2</option>
+                                                <option value="ม.3" ${quizState.studentInfo.grade === 'ม.3' ? 'selected' : ''}>มัธยมศึกษาปีที่ 3</option>
+                                                <option value="ม.4" ${quizState.studentInfo.grade === 'ม.4' ? 'selected' : ''}>มัธยมศึกษาปีที่ 4</option>
+                                                <option value="ม.5" ${quizState.studentInfo.grade === 'ม.5' ? 'selected' : ''}>มัธยมศึกษาปีที่ 5</option>
+                                                <option value="ม.6" ${quizState.studentInfo.grade === 'ม.6' ? 'selected' : ''}>มัธยมศึกษาปีที่ 6</option>
+                                                <option value="ปวช." ${quizState.studentInfo.grade === 'ปวช.' ? 'selected' : ''}>ปวช.</option>
+                                                <option value="ปวส." ${quizState.studentInfo.grade === 'ปวส.' ? 'selected' : ''}>ปวส.</option>
+                                                <option value="มหาวิทยาลัย" ${quizState.studentInfo.grade === 'มหาวิทยาลัย' ? 'selected' : ''}>มหาวิทยาลัย</option>
+                                                <option value="บุคคลทั่วไป" ${quizState.studentInfo.grade === 'บุคคลทั่วไป' ? 'selected' : ''}>บุคคลทั่วไป</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                เลขที่ (ถ้ามี)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                id="number"
+                                                value="${quizState.studentInfo.number}"
+                                                class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                                placeholder="เลขที่"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            อีเมล (ถ้ามี)
+                                        </label>
+                                        <input
+                                            type="email"
+                                            id="email"
+                                            value="${quizState.studentInfo.email}"
+                                            class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                            placeholder="อีเมล"
+                                        />
+                                    </div>
+
+                                    <div class="flex gap-4 pt-6">
+                                        <button
+                                            onclick="window.app.hideQuizForm()"
+                                            class="flex-1 px-6 py-4 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-all font-medium card-hover"
+                                        >
+                                            ← ย้อนกลับ
+                                        </button>
+                                        <button
+                                            onclick="window.app.saveQuizScore()"
+                                            class="flex-1 px-6 py-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all font-bold flex items-center justify-center gap-3 card-hover shadow-lg"
+                                            id="saveButton"
+                                        >
+                                            <span class="text-xl">💾</span>
+                                            บันทึกคะแนน
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderQuizScore() {
+                const percentage = Math.round((quizState.score/quizData.length)*100);
+                let message = '';
+                let emoji = '';
+                
+                if (quizState.score === quizData.length) {
+                    message = 'Perfect! คุณเก่งมาก! 🏆';
+                    emoji = '🏆';
+                } else if (quizState.score >= 12) {
+                    message = 'ดีมาก! คุณเก่งภาษาจีนมาก 👏';
+                    emoji = '👏';
+                } else if (quizState.score >= 8) {
+                    message = 'เก่งมาก! ฝึกฝนต่อไปนะ 💪';
+                    emoji = '💪';
+                } else {
+                    message = 'พยายามอีกนิด! คุณทำได้ดีแล้ว 👍';
+                    emoji = '👍';
+                }
+                
+                return `
+                    <div class="max-w-2xl mx-auto">
+                        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                            <div class="bg-gradient-to-r from-emerald-600 to-green-600 text-white p-8 text-center">
+                                <div class="inline-flex p-6 bg-white/20 rounded-full mb-6 animate-bounce">
+                                    <span class="text-6xl">${emoji}</span>
+                                </div>
+                                <h2 class="text-3xl md:text-4xl font-bold mb-4">ยินดีด้วย!</h2>
+                                <p class="text-xl opacity-90">คุณทำแบบทดสอบเสร็จแล้ว</p>
+                            </div>
+                            
+                            <div class="p-8">
+                                <div class="text-center mb-10">
+                                    <p class="text-gray-600 mb-2 text-lg">คะแนนรวมของคุณ</p>
+                                    <p class="text-6xl md:text-7xl font-bold text-red-600 mb-6">${quizState.score}<span class="text-3xl text-gray-500">/${quizData.length}</span></p>
+                                    
+                                    <div class="mb-8">
+                                        <div class="w-full bg-gray-200 rounded-full h-4 mb-3">
+                                            <div 
+                                                class="bg-gradient-to-r from-emerald-500 to-green-500 h-4 rounded-full transition-all duration-1000 ease-out" 
+                                                style="width: ${percentage}%"
+                                            ></div>
+                                        </div>
+                                        <p class="text-2xl font-bold text-gray-700 mb-2">
+                                            ${percentage}%
+                                        </p>
+                                        <p class="text-lg ${quizState.score >= 8 ? 'text-emerald-600' : 'text-amber-600'} font-medium">
+                                            ${message}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <button 
+                                        onclick="window.app.showQuizForm()"
+                                        class="w-full px-8 py-4 bg-gradient-to-r from-red-500 to-orange-600 text-white rounded-xl hover:from-red-600 hover:to-orange-700 transition-all font-bold flex items-center justify-center gap-3 card-hover shadow-lg"
+                                    >
+                                        <span class="text-2xl">💾</span>
+                                        บันทึกคะแนนลงระบบ
+                                    </button>
+                                    <button 
+                                        onclick="window.app.resetQuiz()"
+                                        class="w-full px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-xl hover:from-gray-700 hover:to-gray-800 transition-all font-bold flex items-center justify-center gap-3 card-hover"
+                                    >
+                                        <span class="text-2xl">🔄</span>
+                                        ทำแบบทดสอบอีกครั้ง
+                                    </button>
+                                    <button 
+                                        onclick="window.app.setSection('dialogues')"
+                                        class="w-full px-8 py-4 bg-gradient-to-r from-blue-500 to-cyan-600 text-white rounded-xl hover:from-blue-600 hover:to-cyan-700 transition-all font-bold flex items-center justify-center gap-3 card-hover"
+                                    >
+                                        <span class="text-2xl">💬</span>
+                                        กลับไปฝึกบทสนทนา
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderScoresSection() {
+                const localScores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+                
+                return `
+                    <div class="animate-fade-in">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center justify-center p-4 bg-gradient-to-r from-purple-100 to-indigo-100 rounded-full mb-4">
+                                <span class="text-4xl text-purple-600">🏆</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">ผลการทดสอบของฉัน</h2>
+                            <p class="text-gray-600 max-w-2xl mx-auto">ประวัติการทำแบบทดสอบทั้งหมดที่คุณได้ทำไป</p>
+                        </div>
+                        
+                        <div class="max-w-4xl mx-auto">
+                            <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                                <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 md:p-8">
+                                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                                        <div>
+                                            <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+                                                <span>📊</span>
+                                                สถิติการเรียน
+                                            </h2>
+                                            <p class="text-purple-100 mt-2">พัฒนาทักษะภาษาจีนของคุณให้ดีขึ้นทุกวัน</p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button onclick="window.app.clearScores()" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors flex items-center gap-2">
+                                                <span>🗑️</span>
+                                                ล้างข้อมูล
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-6 md:p-8">
+                                    ${localScores.length > 0 ? `
+                                        <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            <div class="bg-gradient-to-r from-emerald-50 to-green-50 p-6 rounded-xl border border-emerald-200">
+                                                <p class="text-sm text-emerald-700 font-medium mb-2">จำนวนครั้งที่ทำแบบทดสอบ</p>
+                                                <p class="text-3xl font-bold text-emerald-800">${localScores.length}</p>
+                                            </div>
+                                            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-xl border border-blue-200">
+                                                <p class="text-sm text-blue-700 font-medium mb-2">คะแนนเฉลี่ย</p>
+                                                <p class="text-3xl font-bold text-blue-800">
+                                                    ${(localScores.reduce((sum, score) => sum + score.score, 0) / localScores.length).toFixed(1)}
+                                                </p>
+                                            </div>
+                                            <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-xl border border-purple-200">
+                                                <p class="text-sm text-purple-700 font-medium mb-2">เปอร์เซ็นต์เฉลี่ย</p>
+                                                <p class="text-3xl font-bold text-purple-800">
+                                                    ${Math.round(localScores.reduce((sum, score) => sum + score.percentage, 0) / localScores.length)}%
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="overflow-x-auto rounded-xl border border-gray-200">
+                                            <table class="min-w-full bg-white">
+                                                <thead class="bg-gray-50">
+                                                    <tr>
+                                                        <th class="py-4 px-6 text-left text-sm font-bold text-gray-700">วันที่</th>
+                                                        <th class="py-4 px-6 text-left text-sm font-bold text-gray-700">ชื่อ-นามสกุล</th>
+                                                        <th class="py-4 px-6 text-left text-sm font-bold text-gray-700">ชั้นเรียน</th>
+                                                        <th class="py-4 px-6 text-left text-sm font-bold text-gray-700">คะแนน</th>
+                                                        <th class="py-4 px-6 text-left text-sm font-bold text-gray-700">ระดับ</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-gray-200">
+                                                    ${localScores.slice().reverse().map((score, index) => `
+                                                        <tr class="hover:bg-gray-50 transition-colors">
+                                                            <td class="py-4 px-6 text-sm text-gray-600">
+                                                                ${formatDate(score.timestamp)}
+                                                            </td>
+                                                            <td class="py-4 px-6">
+                                                                <div class="font-medium text-gray-800">${score.firstName || ''} ${score.lastName || ''}</div>
+                                                                ${score.email ? `<div class="text-xs text-gray-500">${score.email}</div>` : ''}
+                                                            </td>
+                                                            <td class="py-4 px-6">
+                                                                <div class="font-medium">${score.grade || ''}</div>
+                                                                ${score.number ? `<div class="text-xs text-gray-500">เลขที่ ${score.number}</div>` : ''}
+                                                            </td>
+                                                            <td class="py-4 px-6">
+                                                                <div class="flex items-center gap-2">
+                                                                    <span class="text-xl font-bold text-red-600">${score.score || 0}/${score.total || 0}</span>
+                                                                    <span class="px-2 py-1 ${score.percentage >= 80 ? 'bg-emerald-100 text-emerald-800' : score.percentage >= 50 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} rounded-full text-xs font-medium">
+                                                                        ${score.percentage || 0}%
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                            <td class="py-4 px-6">
+                                                                <span class="px-3 py-1 ${score.savedLocally ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'} rounded-full text-xs font-medium">
+                                                                    ${score.savedLocally ? 'เก็บในเครื่อง' : 'ออนไลน์'}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    `).join('')}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ` : `
+                                        <div class="text-center py-16">
+                                            <div class="inline-flex p-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full mb-6">
+                                                <span class="text-5xl text-gray-400">📁</span>
+                                            </div>
+                                            <h3 class="text-xl font-bold text-gray-700 mb-3">ยังไม่มีข้อมูลคะแนน</h3>
+                                            <p class="text-gray-500 mb-8">ทำแบบทดสอบและบันทึกคะแนนเพื่อดูข้อมูลของคุณที่นี่</p>
+                                            <button 
+                                                onclick="window.app.setSection('quiz')"
+                                                class="px-8 py-3 bg-gradient-to-r from-red-500 to-orange-600 text-white rounded-xl hover:from-red-600 hover:to-orange-700 transition-all font-bold shadow-lg"
+                                            >
+                                                ไปทำแบบทดสอบเลย →
+                                            </button>
+                                        </div>
+                                    `}
+
+                                    <div class="mt-8 p-6 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200">
+                                        <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                                            <span>💡</span>
+                                            คำแนะนำในการพัฒนาทักษะ
+                                        </h4>
+                                        <ul class="text-sm text-gray-600 space-y-2">
+                                            <li>• ฝึกฟังและพูดตามบทสนทนาทุกวัน</li>
+                                            <li>• ทำแบบทดสอบอย่างน้อยสัปดาห์ละ 2 ครั้ง</li>
+                                            <li>• ฟังเสียงซ้ำๆ เพื่อฝึกการออกเสียงให้ถูกต้อง</li>
+                                            <li>• พยายามจำคำศัพท์ใหม่ๆ วันละ 5-10 คำ</li>
+                                            <li>• ใช้แอพนี้อย่างสม่ำเสมอเพื่อพัฒนาทักษะภาษาจีนของคุณ</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderApp() {
+                const root = document.getElementById('root');
+                let content = '';
+                
+                switch(currentSection) {
+                    case 'vocab':
+                        content = renderVocabSection();
+                        break;
+                    case 'sentences':
+                        content = renderSentencesSection();
+                        break;
+                    case 'dialogues':
+                        content = renderDialoguesSection();
+                        break;
+                    case 'quiz':
+                        content = renderQuizSection();
+                        break;
+                    case 'scores':
+                        content = renderScoresSection();
+                        break;
+                    default:
+                        content = renderVocabSection();
+                }
+                
+                root.innerHTML = `
+                    <div class="min-h-screen bg-gradient-to-b from-orange-50 to-amber-50 text-gray-900 pb-16">
+                        ${renderHeader()}
+                        <main class="max-w-7xl mx-auto px-4 md:px-6">
+                            ${content}
+                        </main>
+                        <footer class="mt-16 pt-8 border-t border-orange-200 text-center text-gray-500 text-sm px-4">
+                            <div class="max-w-4xl mx-auto">
+                                <p class="font-medium">服务业汉语 2 - ภาษาจีนเพื่องานบริการ 2 (โรงแรม)</p>
+                                <p class="mt-1">ครูกีรติ ประสพพรรังสี | กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ </p>
+                                <p class="mt-1">โรงเรียนวังน้ำเย็นวิทยาคม</p>
+                            </div>
+                        </footer>
+                    </div>
+                `;
+            }
+
+            // --- Enhanced Event Handlers ---
+            function handleAnswer(optionIndex) {
+                if (quizState.selectedOption !== null) return;
+                
+                quizState.selectedOption = optionIndex;
+                const question = quizData[quizState.currentQuestion];
+                
+                if (optionIndex === question.correct) {
+                    quizState.score++;
+                    // Play success sound if correct
+                    if ('speechSynthesis' in window) {
+                        const correctSound = new SpeechSynthesisUtterance("对");
+                        correctSound.lang = 'zh-CN';
+                        correctSound.rate = 0.8;
+                        window.speechSynthesis.speak(correctSound);
+                    }
+                }
+                
+                setTimeout(() => {
+                    const nextQuestion = quizState.currentQuestion + 1;
+                    if (nextQuestion < quizData.length) {
+                        quizState.currentQuestion = nextQuestion;
+                        quizState.selectedOption = null;
+                    } else {
+                        quizState.showScore = true;
+                    }
+                    renderApp();
+                }, 1500);
+                
+                renderApp();
+            }
+
+            function showQuizForm() {
+                quizState.showForm = true;
+                renderApp();
+            }
+
+            function hideQuizForm() {
+                quizState.showForm = false;
+                renderApp();
+            }
+
+            async function saveQuizScore() {
+                const firstName = document.getElementById('firstName')?.value || '';
+                const lastName = document.getElementById('lastName')?.value || '';
+                const grade = document.getElementById('grade')?.value || '';
+                const number = document.getElementById('number')?.value || '';
+                const email = document.getElementById('email')?.value || '';
+                
+                if (!firstName || !lastName || !grade) {
+                    alert('กรุณากรอกข้อมูลให้ครบถ้วน (ชื่อ, นามสกุล, และชั้นเรียน)');
+                    return;
+                }
+
+                const saveButton = document.getElementById('saveButton');
+                const saveStatus = document.getElementById('saveStatus');
+                
+                if (saveButton) {
+                    saveButton.disabled = true;
+                    saveButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> กำลังบันทึก...';
+                }
+                
+                if (saveStatus) {
+                    saveStatus.innerHTML = '<div class="p-4 bg-blue-100 text-blue-700 rounded-xl mb-6 animate-pulse-slow">⏳ กำลังบันทึกข้อมูลคะแนนของคุณ...</div>';
+                }
+
+                const studentData = {
+                    firstName,
+                    lastName,
+                    grade,
+                    number,
+                    email,
+                    score: quizState.score,
+                    total: quizData.length,
+                    percentage: Math.round((quizState.score / quizData.length) * 100),
+                    timestamp: new Date().toISOString(),
+                    lesson: 'บทที่ 4 บริการอาหารและเครื่องดื่ม (HSK 1-2)'
+                };
+
+                try {
+                    await saveScoreToGoogleSheet(studentData);
+                    
+                    if (saveStatus) {
+                        saveStatus.innerHTML = '<div class="p-4 bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-700 rounded-xl mb-6 animate-fade-in">✅ บันทึกข้อมูลสำเร็จ! ข้อมูลถูกเก็บไว้ในระบบเรียบร้อยแล้ว</div>';
+                    }
+                    
+                    setTimeout(() => {
+                        resetQuiz();
+                    }, 2500);
+                } catch (error) {
+                    if (saveStatus) {
+                        saveStatus.innerHTML = '<div class="p-4 bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 rounded-xl mb-6 animate-fade-in">📱 บันทึกข้อมูลสำเร็จ! ข้อมูลถูกเก็บไว้ในเบราว์เซอร์ของคุณแล้ว</div>';
+                    }
+                    
+                    setTimeout(() => {
+                        resetQuiz();
+                    }, 2500);
+                }
+            }
+
+            function resetQuiz() {
+                quizState = {
+                    currentQuestion: 0,
+                    score: 0,
+                    showScore: false,
+                    showForm: false,
+                    selectedOption: null,
+                    studentInfo: {
+                        firstName: '',
+                        lastName: '',
+                        grade: '',
+                        number: '',
+                        email: ''
+                    }
+                };
+                renderApp();
+            }
+
+            function setDialogueTab(index) {
+                window.speechSynthesis.cancel();
+                dialogueSectionState.activeTab = index;
+                dialogueSectionState.isSpeaking = false;
+                renderApp();
+            }
+
+            function playFullDialogue() {
+                if (dialogueSectionState.isSpeaking) {
+                    window.speechSynthesis.cancel();
+                    dialogueSectionState.isSpeaking = false;
+                    renderApp();
+                    return;
+                }
+
+                dialogueSectionState.isSpeaking = true;
+                const dialogue = dialoguesData[dialogueSectionState.activeTab];
+                
+                const playLine = (index = 0) => {
+                    if (index >= dialogue.conversations.length) {
+                        dialogueSectionState.isSpeaking = false;
+                        renderApp();
+                        return;
+                    }
+                    
+                    const line = dialogue.conversations[index];
+                    speak(line.chinese);
+                    
+                    setTimeout(() => {
+                        playLine(index + 1);
+                    }, 3000); // Longer pause for beginners
+                };
+                
+                playLine();
+                renderApp();
+            }
+
+            function repeatDialogue() {
+                window.speechSynthesis.cancel();
+                playFullDialogue();
+            }
+
+            function speakAllSentences() {
+                window.speechSynthesis.cancel();
+                
+                const speakNext = (index = 0) => {
+                    if (index >= sentencesData.length) return;
+                    
+                    const sentence = sentencesData[index];
+                    speak(sentence.chinese);
+                    
+                    setTimeout(() => {
+                        speakNext(index + 1);
+                    }, 2500);
+                };
+                
+                speakNext();
+            }
+
+            function speakAllVocab() {
+                window.speechSynthesis.cancel();
+                
+                const speakNext = (index = 0) => {
+                    if (index >= vocabData.length) return;
+                    
+                    const word = vocabData[index];
+                    speak(word.word);
+                    
+                    setTimeout(() => {
+                        speakNext(index + 1);
+                    }, 1500);
+                };
+                
+                speakNext();
+            }
+
+            function clearScores() {
+                if (confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลคะแนนทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                    localStorage.removeItem('quizScores');
+                    renderApp();
+                }
+            }
+
+            // --- Initialize App ---
+            window.app = {
+                setSection,
+                speak,
+                handleAnswer,
+                showQuizForm,
+                hideQuizForm,
+                saveQuizScore,
+                resetQuiz,
+                setDialogueTab,
+                playFullDialogue,
+                repeatDialogue,
+                speakAllSentences,
+                speakAllVocab,
+                clearScores
+            };
+
+            // Initial render
+            renderApp();
+
+            // Load voices and initialize TTS
+            if ('speechSynthesis' in window) {
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    console.log('Available voices:', voices.length);
+                    
+                    // Log Chinese voices for debugging
+                    const chineseVoices = voices.filter(v => 
+                        v.lang.toLowerCase().includes('zh') || 
+                        v.name.toLowerCase().includes('chinese')
+                    );
+                    console.log('Chinese voices found:', chineseVoices.map(v => v.name));
+                };
+                
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+                
+                // Force load voices
+                setTimeout(() => {
+                    loadVoices();
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
